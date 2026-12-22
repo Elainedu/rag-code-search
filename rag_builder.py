@@ -9,6 +9,7 @@ import os
 import sys
 import yaml
 import shutil
+from datetime import datetime
 from pathlib import Path
 from typing import List, Dict
 import chardet
@@ -376,7 +377,7 @@ class RAGBuilder:
         info = {
             'indexed_directories': selected_dirs,
             'chunk_count': chunk_count,
-            'created_at': str(Path.cwd()),
+            'created_at': datetime.now().isoformat(timespec='seconds'),
             'config': {
                 'chunk_size': self.config['chunking']['chunk_size'],
                 'chunk_overlap': self.config['chunking']['chunk_overlap'],

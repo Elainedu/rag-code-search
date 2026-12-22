@@ -32,9 +32,9 @@
 │                               │
 │  ┌─────────────────────┐    │
 │  │ Ollama              │    │       ┌──────────────────┐
-│  │ Embedding 模型       │    │       │ 區網 LLM 伺服器   │
+│  │ Embedding 模型       │    │       │ LLM 伺服器        │
 │  │ (qwen3-embedding)   │    │       │                  │
-│  └─────────────────────┘    │  ──→  │ Qwen3 30B API    │
+│  └─────────────────────┘    │  ──→  │ OpenAI 相容 API  │
 │                               │  ←──  │                  │
 │  ┌─────────────────────┐    │       └──────────────────┘
 │  │ ChromaDB            │    │
@@ -53,7 +53,7 @@
 1. 你輸入問題（自然語言）
 2. 本機 Embedding 模型將問題向量化
 3. 從 ChromaDB 搜尋最相關的程式碼片段
-4. 將片段 + 問題送到區網 Qwen3 30B
+4. 將片段 + 問題送到 OpenAI 相容的 LLM 伺服器（llama.cpp / Ollama 等，本機或區網皆可）
 5. 回傳精準的答案和檔案路徑
 
 ---
@@ -151,6 +151,8 @@ llm:
   model: "qwen2.5:14b"
 ```
 
+> 預設的 `config.yaml` 指向本機 llama.cpp server（`http://127.0.0.1:8000/v1`，模型 `Qwen3.5-9B-UD-Q4_K_XL.gguf`）；若改用 Ollama，請依上方範例修改 `llm` 區段。
+
 ### 步驟 5：建立知識庫
 
 ```bash
@@ -169,7 +171,7 @@ python rag_builder.py
 python rag_web_ui.py
 ```
 
-瀏覽器會自動開啟 `http://localhost:7860`
+啟動後用瀏覽器開啟 `http://localhost:7861`（port 可在 `config.yaml` 的 `web_ui.port` 修改）
 
 **選項 B：命令列**
 
@@ -268,7 +270,7 @@ embedding:
   # - qwen3-embedding（推薦：中文+程式碼）
   # - nomic-embed-text（輕量快速）
   # - bge-m3（中文強）
-  model: "qwen3-embedding"
+  model: "qwen3-embedding:0.6b"
 ```
 
 ### 更換不同的專案
@@ -288,11 +290,11 @@ project:
 ```yaml
 web_ui:
   host: "0.0.0.0"     # 監聽所有網路介面
-  port: 7860          # 可改成其他 port
+  port: 7861          # 可改成其他 port
   share: false        # 改成 true 可分享到外網（慎用）
 ```
 
-然後其他人可以透過你的 IP 訪問：`http://你的IP:7860`
+然後其他人可以透過你的 IP 訪問：`http://你的IP:7861`
 
 ---
 
@@ -323,7 +325,7 @@ web_ui:
 **解決方法：**
 1. 更換為更輕量的模型：`nomic-embed-text`
 2. 減少索引的檔案類型（編輯 `config.yaml`）
-3. 只索引特定模組（編輯 `include_dirs`）
+3. 執行 `rag_builder.py` 時只選擇需要的資料夾，不要選「全部」
 
 ### Q4：記憶體不足
 
@@ -352,7 +354,7 @@ python rag_builder.py
 ### Q7：Web UI 無法開啟
 
 **解決方法：**
-1. 確認 Port 7860 沒有被佔用
+1. 確認 Port 7861 沒有被佔用
 2. 更改 `config.yaml` 中的 `port` 設定
 3. 檢查防火牆設定
 
@@ -420,7 +422,6 @@ python rag_builder.py
 | langchain-openai | 0.2.14 | OpenAI API 相容介面 |
 | chromadb | 0.5.25 | 向量資料庫 |
 | gradio | 5.12.0 | Web UI 框架 |
-| unstructured | 0.16.16 | 文件載入 |
 
 ### Embedding 模型比較
 

@@ -32,7 +32,7 @@
    ```cmd
    雙擊執行 web_ui.bat
    ```
-   - 瀏覽器會自動開啟 http://localhost:7860
+   - 用瀏覽器開啟 http://localhost:7861
    - 開始提問！
 
 ### Linux/Mac 使用者
@@ -66,7 +66,7 @@
    ```bash
    ./web_ui.sh
    ```
-   - 瀏覽器開啟 http://localhost:7860
+   - 瀏覽器開啟 http://localhost:7861
    - 開始提問！
 
 ## 💡 使用技巧

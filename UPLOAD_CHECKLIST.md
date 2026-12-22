@@ -134,7 +134,7 @@ llm:
   api_key: "not-needed"
 
 project:
-  root_path: "D:/code/claude_test/eclipse/HM_original"  # 改為範例路徑
+  root_path: "/path/to/your/project"  # 範例路徑
 ```
 
 ## 📝 上傳後的工作
