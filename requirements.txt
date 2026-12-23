@@ -1,33 +1,31 @@
 # ============================================================
-# RAG 系統 Python 依賴套件
+# RAG code search - Python dependencies
 # ============================================================
-# 安裝方式：pip install -r requirements.txt
+# Install: pip install -r requirements.txt   (tested on Python 3.10)
+# (Comments are kept ASCII-only so pip can read this file on
+#  non-UTF-8 Windows locales such as cp950.)
 
-# LangChain 核心套件
-langchain==0.3.13
-langchain-core==0.3.28
-langchain-community==0.3.13
-langchain-text-splitters==0.3.5
-langchain-classic==0.3.6
+# LangChain core
+langchain>=0.3.13,<0.4
+langchain-core>=0.3.28,<0.4
+langchain-community>=0.3.13,<0.4
+langchain-text-splitters>=0.3.5,<0.4
 
-# LangChain 整合
-langchain-ollama==0.2.3
-langchain-openai==0.2.14
-langchain-chroma==0.1.4
+# LangChain integrations
+langchain-ollama>=0.2.3,<0.4
+langchain-openai>=0.2.14,<0.4
+langchain-chroma>=0.1.4,<0.3
 
-# 向量資料庫
-chromadb==0.5.25
+# Vector store
+chromadb>=0.5.23,<0.7
 
 # Web UI
-gradio==5.12.0
+gradio>=5.12,<6
 
-# 文件處理
-chardet==5.2.0
+# File handling
+chardet>=5.2
 
-# 工具
-pyyaml==6.0.2
-tqdm==4.67.1
-colorama==0.4.6
-
-# 向量運算
-numpy==2.4.2
+# Utilities
+pyyaml>=6.0
+tqdm>=4.66
+colorama>=0.4.6

@@ -1,0 +1,201 @@
+# RAG 評測題庫
+#
+# 知識庫內容（由 run_eval.py 自動建立）：
+#   1. 本工具自己的程式碼與文件（rag_*.py、config.yaml、*.md、requirements.txt）
+#   2. eval/corpus/customer-service/：一個 Spring Boot 客服系統範例專案（Java）
+#
+# 欄位說明：
+#   id        題號
+#   category  java（查範例 Java 專案）/ tool（查本工具）/ unanswerable（知識庫沒有答案）
+#   question  問題
+#   sources   標準答案所在的檔案（相對於 repo 根目錄；"cs:" = eval/corpus/customer-service/）
+#             檢索時只要前 k 名裡有任一個檔案就算命中。unanswerable 題目留空。
+#   keywords  回答必須包含的關鍵字。外層每一項是一組「都要有」的條件，
+#             內層清單是同義詞，命中其中一個即可（不分大小寫）。
+#
+# 新增題目時，請確認 sources 裡的檔案真的包含答案。
+# 可以執行 `python eval/run_eval.py --check` 驗證每題的 keywords 都出現在 sources 中。
+
+questions:
+  # ── Java 範例專案 ───────────────────────────────────────────
+  - id: J01
+    category: java
+    question: 客服系統的 REST API 有哪些端點？
+    sources: [cs:src/main/java/com/example/customerservice/controller/ChatController.java, cs:README.md]
+    keywords: [["/api/chat"], ["history"], ["sessions"]]
+
+  - id: J02
+    category: java
+    question: 前端送來的請求如果 sessionId 是空白，系統會回傳什麼？
+    sources: [cs:src/main/java/com/example/customerservice/dto/ChatRequest.java, cs:src/main/java/com/example/customerservice/exception/GlobalExceptionHandler.java, cs:README.md]
+    keywords: [["400", "Bad Request"]]
+
+  - id: J03
+    category: java
+    question: 呼叫 LLM API 發生錯誤時，錯誤訊息怎麼回傳給前端？
+    sources: [cs:src/main/java/com/example/customerservice/exception/GlobalExceptionHandler.java, cs:README.md]
+    keywords: [["RestClientResponseException", "LLM API error"]]
+
+  - id: J04
+    category: java
+    question: 每次對話時，歷史訊息是怎麼帶給 LLM 當上下文的？
+    sources: [cs:src/main/java/com/example/customerservice/service/ChatService.java, cs:README.md]
+    keywords: [["findBySessionIdOrderByCreatedAtAsc", "sessionId", "session"], ["system"]]
+
+  - id: J05
+    category: java
+    question: 客服 AI 的系統提示詞放在哪個檔案？什麼時候被載入？
+    sources: [cs:src/main/java/com/example/customerservice/service/ChatService.java, cs:src/main/resources/prompt.txt, cs:README.md]
+    keywords: [["prompt.txt"], ["PostConstruct", "啟動", "startup"]]
+
+  - id: J06
+    category: java
+    question: 為什麼資料庫連線池的最大連線數設成 1？
+    sources: [cs:src/main/resources/application.properties, cs:README.md]
+    keywords: [["SQLite"], ["寫入", "write", "SQLITE_BUSY"]]
+
+  - id: J07
+    category: java
+    question: 客服後端服務跑在哪個 port？為什麼不用 8080？
+    sources: [cs:src/main/resources/application.properties, cs:README.md]
+    keywords: [["8081"], ["llama.cpp", "LLM"]]
+
+  - id: J08
+    category: java
+    question: 對話紀錄資料表有哪些欄位？
+    sources: [cs:src/main/java/com/example/customerservice/model/Conversation.java, cs:README.md]
+    keywords: [["session_id", "sessionId"], ["role"], ["content"], ["created_at", "createdAt"]]
+
+  - id: J09
+    category: java
+    question: 對話紀錄的建立時間是怎麼自動填入的？
+    sources: [cs:src/main/java/com/example/customerservice/model/Conversation.java, cs:README.md]
+    keywords: [["PrePersist"]]
+
+  - id: J10
+    category: java
+    question: 要怎麼取得所有不重複的 sessionId 清單？
+    sources: [cs:src/main/java/com/example/customerservice/repository/ConversationRepository.java, cs:src/main/java/com/example/customerservice/service/ChatService.java]
+    keywords: [["DISTINCT", "findDistinctSessionIds"]]
+
+  - id: J11
+    category: java
+    question: 客服系統要連的 LLM 伺服器網址在哪裡設定？
+    sources: [cs:src/main/resources/application.properties, cs:src/main/java/com/example/customerservice/service/ChatService.java, cs:README.md]
+    keywords: [["llm.base-url", "base-url", "baseUrl"]]
+
+  - id: J12
+    category: java
+    question: 客服後端呼叫 LLM 時，HTTP 請求是送到哪個路徑？
+    sources: [cs:src/main/java/com/example/customerservice/service/ChatService.java, cs:README.md]
+    keywords: [["/v1/chat/completions"]]
+
+  - id: J13
+    category: java
+    question: 客服 AI 被限制只能回答哪些業務範圍的問題？
+    sources: [cs:src/main/resources/prompt.txt, cs:README.md]
+    keywords: [["訂單", "order"], ["退換貨", "退貨", "return"], ["付款", "payment"]]
+
+  - id: J14
+    category: java
+    question: 客服專案用的是哪個版本的 Java 和 Spring Boot？
+    sources: [cs:pom.xml, cs:README.md]
+    keywords: [["21"], ["3.3.4"]]
+
+  - id: J15
+    category: java
+    question: 聊天 API 回傳給前端的 JSON 有哪些欄位？
+    sources: [cs:src/main/java/com/example/customerservice/dto/ChatResponse.java, cs:README.md]
+    keywords: [["answer"], ["timestamp"]]
+
+  - id: J16
+    category: java
+    question: 根據客服規則，商品的鑑賞期是幾天？
+    sources: [cs:src/main/resources/prompt.txt]
+    keywords: [["7"]]
+
+  # ── 本工具（rag-code-search）────────────────────────────────
+  - id: T01
+    category: tool
+    question: 建立知識庫時，文件是用什麼方法切塊的？
+    sources: [rag_builder.py, README.md]
+    keywords: [["RecursiveCharacterTextSplitter", "chunk_size", "1500"]]
+
+  - id: T02
+    category: tool
+    question: 讀取檔案時，檔案編碼是怎麼判斷的？
+    sources: [rag_builder.py]
+    keywords: [["chardet"]]
+
+  - id: T03
+    category: tool
+    question: 向量資料庫存在哪個資料夾？資料夾名稱怎麼決定？
+    sources: [rag_builder.py, README.md]
+    keywords: [["chroma_db_"]]
+
+  - id: T04
+    category: tool
+    question: 每次查詢會取回幾個片段？要在哪裡修改？
+    sources: [config.yaml, README.md]
+    keywords: [["search_top_k"], ["6"]]
+
+  - id: T05
+    category: tool
+    question: 預設使用哪一個 Embedding 模型？
+    sources: [config.yaml, README.md]
+    keywords: [["qwen3-embedding"]]
+
+  - id: T06
+    category: tool
+    question: Web UI 預設開在哪個 port？
+    sources: [config.yaml, README.md, rag_web_ui.py]
+    keywords: [["7861"]]
+
+  - id: T07
+    category: tool
+    question: 用同一組資料夾再建立一次知識庫時，舊的資料庫會怎麼處理？
+    sources: [rag_builder.py, README.md]
+    keywords: [["覆蓋", "刪除", "overwrite"]]
+
+  - id: T08
+    category: tool
+    question: index_info.yaml 裡記錄了哪些資訊？
+    sources: [rag_builder.py]
+    keywords: [["chunk_count", "片段數"], ["indexed_directories", "資料夾"]]
+
+  - id: T09
+    category: tool
+    question: 命令列查詢工具支援哪些指令？
+    sources: [rag_query.py]
+    keywords: [["help"], ["clear"], ["quit", "exit"]]
+
+  - id: T10
+    category: tool
+    question: 建立向量資料庫時，一批寫入多少個片段？
+    sources: [rag_builder.py]
+    keywords: [["100"]]
+
+  # ── 知識庫裡沒有答案（測試 LLM 會不會編造）───────────────────
+  - id: U01
+    category: unanswerable
+    question: 客服系統的會員登入是用 JWT 還是 OAuth2 實作的？
+    sources: []
+    keywords: []
+
+  - id: U02
+    category: unanswerable
+    question: Redis 快取的過期時間設定是多少？
+    sources: []
+    keywords: []
+
+  - id: U03
+    category: unanswerable
+    question: 訂單資料表 orders 有哪些欄位？
+    sources: []
+    keywords: []
+
+  - id: U04
+    category: unanswerable
+    question: 這套 RAG 系統用哪一個 reranker 模型做重新排序？
+    sources: []
+    keywords: []

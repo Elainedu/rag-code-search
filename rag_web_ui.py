@@ -22,9 +22,8 @@ except ImportError:
 try:
     from langchain_classic.chains import RetrievalQA
 except ImportError:
-    from langchain.chains.combine_documents import create_stuff_documents_chain
-    from langchain.chains.retrieval import create_retrieval_chain
-    RetrievalQA = None
+    # langchain 0.3.x（requirements.txt 鎖定的版本）仍內建 RetrievalQA
+    from langchain.chains import RetrievalQA
 
 from langchain_core.prompts import PromptTemplate
 

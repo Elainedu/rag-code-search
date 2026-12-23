@@ -19,6 +19,7 @@
 - [環境需求](#環境需求)
 - [快速開始](#快速開始)
 - [使用教學](#使用教學)
+- [評測](#評測)
 - [進階設定](#進階設定)
 - [常見問題](#常見問題)
 
@@ -74,7 +75,7 @@
 
 ### 必須
 - **作業系統**：Windows 10/11、Linux、macOS
-- **Python**：3.8 或以上
+- **Python**：3.9 以上（已在 3.10、3.11 測試；Windows 建議用 python.org 版本，見 [Q8](#q8執行時程式直接閃退或出現-onnxruntime-dll-錯誤)）
 - **記憶體**：8GB RAM（最低）/ 16GB RAM（建議）
 - **磁碟空間**：5GB（含模型和資料庫）
 - **處理器**：Intel i5 或以上（CPU 即可，不需 GPU）
@@ -237,6 +238,21 @@ python rag_query.py
 
 ---
 
+## 📊 評測
+
+`eval/` 內建一份 30 題的測試題庫，量測檢索命中率（Hit@k、MRR）、回答正確率、引用正確檔案比例，以及知識庫沒有答案時 LLM 是否誠實拒答。知識庫用本工具自己的程式碼加上一個 Java 範例專案，clone 下來就能重現。
+
+```bash
+python eval/run_eval.py --check            # 只檢查題庫（不需模型）
+python eval/run_eval.py --retrieval-only   # 只評檢索
+python eval/run_eval.py                    # 檢索 + 回答
+python eval/run_eval.py --retrieval-only --chunks 800:160,1500:300,2500:500   # 比較切塊大小
+```
+
+結果寫到 `eval/results/report.md`。詳細說明見 [eval/README.md](eval/README.md)。
+
+---
+
 ## ⚙️ 進階設定
 
 ### 調整搜尋精準度
@@ -340,7 +356,7 @@ web_ui:
 1. 增加 `search_top_k`（找更多相關片段）
 2. 減少 `chunk_size`（片段更細緻）
 3. 問更具體的問題（例如加上模組名稱或檔案類型）
-4. 重新建立知識庫（`3_build_db.bat`）
+4. 重新建立知識庫（`python rag_builder.py`）
 
 ### Q6：如何更新知識庫（程式碼有修改）
 
@@ -358,6 +374,16 @@ python rag_builder.py
 2. 更改 `config.yaml` 中的 `port` 設定
 3. 檢查防火牆設定
 
+### Q8：執行時程式直接閃退，或出現 onnxruntime DLL 錯誤
+
+**症狀：** 建立知識庫寫入向量時程式無訊息結束（Windows 錯誤碼 `-1073741819`），或匯入時出現 `DLL load failed while importing onnxruntime_pybind11_state`。
+
+**原因：** 常見於以 Anaconda 的 Python 建立的虛擬環境，Anaconda 內附的 DLL 與 chromadb / onnxruntime 的原生程式庫衝突。
+
+**解決方法：**
+1. 改用 [python.org](https://www.python.org/downloads/) 的 Python（或 `uv venv --python 3.11`）重新建立虛擬環境再安裝套件
+2. 若只有 onnxruntime DLL 錯誤，可先試 `pip install "onnxruntime<1.20"`，或安裝最新的 Microsoft Visual C++ 可轉散發套件
+
 ---
 
 ## 📂 檔案結構
@@ -369,6 +395,10 @@ RAG_search/
 ├── rag_builder.py                 # 建立知識庫腳本（互動式選擇資料夾）
 ├── rag_query.py                   # 命令列查詢腳本
 ├── rag_web_ui.py                  # Web UI 腳本
+├── eval/                          # 評測：題庫、評測腳本、範例知識庫
+│   ├── questions.yaml
+│   ├── run_eval.py
+│   └── corpus/customer-service/   # Java 範例專案（評測用）
 ├── README.md                      # 本檔案
 ├── .gitignore                     # Git 忽略檔案
 ├── venv/                          # Python 虛擬環境（執行後自動建立）
@@ -417,11 +447,13 @@ python rag_builder.py
 
 | 套件 | 版本 | 用途 |
 |------|------|------|
-| langchain | 0.3.13 | RAG 框架 |
-| langchain-ollama | 0.2.3 | Ollama 整合 |
-| langchain-openai | 0.2.14 | OpenAI API 相容介面 |
-| chromadb | 0.5.25 | 向量資料庫 |
-| gradio | 5.12.0 | Web UI 框架 |
+| langchain | 0.3.x | RAG 框架 |
+| langchain-ollama | 0.2.x – 0.3.x | Ollama 整合 |
+| langchain-openai | 0.2.x – 0.3.x | OpenAI API 相容介面 |
+| chromadb | 0.5.23 – 0.6.x | 向量資料庫 |
+| gradio | 5.x | Web UI 框架 |
+
+實際版本範圍以 `requirements.txt` 為準。
 
 ### Embedding 模型比較
 

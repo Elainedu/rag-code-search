@@ -35,6 +35,7 @@ ENV/
 
 # 向量資料庫（檔案太大，不上傳到 Git）
 chroma_db_*/
+eval/.chroma/
 *.db
 *.sqlite
 

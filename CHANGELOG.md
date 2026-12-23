@@ -1,5 +1,20 @@
 # 更新日誌
 
+## 版本 2.1 (2026-12-23)
+
+### 📊 新增評測
+- **新增** `eval/`：30 題測試題庫（`questions.yaml`）與評測腳本（`run_eval.py`）
+- 量測 Hit@1 / Hit@3 / Hit@k、MRR@k、回答正確率、引用正確檔案比例、無答案題拒答率
+- 支援 `--chunks` 一次比較多組切塊設定，`--check` 不需模型即可驗證題庫
+- 內附 Java 範例專案（`eval/corpus/customer-service/`）作為可重現的知識庫
+
+### 🐛 修正
+- `requirements.txt`：移除不存在的版本（`langchain-classic==0.3.6`、`chromadb==0.5.25`），改為 langchain 0.3 系列的相容版本範圍；移除需要 Python 3.11 的 `numpy==2.4.2` 鎖定
+- `requirements.txt` 註解改為英文，修正繁體中文 Windows（cp950）上 `pip install -r` 讀檔失敗
+- `rag_query.py`、`rag_web_ui.py`：未安裝 `langchain-classic` 時改從 `langchain.chains` 匯入 `RetrievalQA`（原本會設為 None 導致啟動失敗）
+- `rag_query.py`：提示詞抽成 `PROMPT_TEMPLATE` 常數，供評測共用
+- README：補充 Anaconda 環境閃退的排除方式，修正已移除的 `3_build_db.bat` 說明
+
 ## 版本 2.0 (2026-02-10)
 
 ### 🎉 重大更新

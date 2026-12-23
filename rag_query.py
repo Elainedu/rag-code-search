@@ -21,14 +21,33 @@ except ImportError:
 try:
     from langchain_classic.chains import RetrievalQA
 except ImportError:
-    from langchain.chains.combine_documents import create_stuff_documents_chain
-    from langchain.chains.retrieval import create_retrieval_chain
-    RetrievalQA = None
+    # langchain 0.3.x（requirements.txt 鎖定的版本）仍內建 RetrievalQA
+    from langchain.chains import RetrievalQA
 
 from langchain_core.prompts import PromptTemplate
 from colorama import init, Fore, Style
 
 init(autoreset=True)
+
+# 查詢用的提示詞模板（eval/run_eval.py 也會匯入同一份，確保評測與實際查詢一致）
+PROMPT_TEMPLATE = """你是一位資深的軟體工程師，精通各種程式語言和系統架構。
+
+請根據以下程式碼片段和文件，回答使用者的問題。
+
+【相關程式碼片段】
+{context}
+
+【使用者問題】
+{question}
+
+【回答要求】
+1. 用繁體中文回答
+2. 明確指出相關的檔案路徑和行數（如果有）
+3. 如果涉及程式碼，請說明關鍵邏輯
+4. 如果涉及資料庫，請說明相關的 Table 和欄位
+5. 如果問題無法從片段中找到答案，請誠實告知
+
+【回答】："""
 
 
 class RAGQuery:
@@ -142,24 +161,7 @@ class RAGQuery:
 
         # 3. 設定提示詞模板
         prompt_template = PromptTemplate(
-            template="""你是一位資深的軟體工程師，精通各種程式語言和系統架構。
-
-請根據以下程式碼片段和文件，回答使用者的問題。
-
-【相關程式碼片段】
-{context}
-
-【使用者問題】
-{question}
-
-【回答要求】
-1. 用繁體中文回答
-2. 明確指出相關的檔案路徑和行數（如果有）
-3. 如果涉及程式碼，請說明關鍵邏輯
-4. 如果涉及資料庫，請說明相關的 Table 和欄位
-5. 如果問題無法從片段中找到答案，請誠實告知
-
-【回答】：""",
+            template=PROMPT_TEMPLATE,
             input_variables=["context", "question"]
         )
 
